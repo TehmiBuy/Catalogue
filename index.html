@@ -1,975 +1,199 @@
-<!DOCTYPE html>
-<html lang="hy">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tehmi Buy — Անկողնային Սպիտակեղեն</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/index.min.css">
-    <style>
-        @import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/300.css');
-        @import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/400.css');
-        @import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/500.css');
-        @import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/600.css');
-        @import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/700.css');
-        @import url('https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/800.css');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background: #faf9f7; color: #1a1a1a; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f0ee; }
-        ::-webkit-scrollbar-thumb { background: #c4a87c; border-radius: 4px; }
-
-        .fade-in { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
-        .fade-in.visible { opacity: 1; transform: translateY(0); }
-        .fade-in-left { opacity: 0; transform: translateX(-60px); transition: opacity 0.8s ease, transform 0.8s ease; }
-        .fade-in-left.visible { opacity: 1; transform: translateX(0); }
-        .fade-in-right { opacity: 0; transform: translateX(60px); transition: opacity 0.8s ease, transform 0.8s ease; }
-        .fade-in-right.visible { opacity: 1; transform: translateX(0); }
-        .scale-in { opacity: 0; transform: scale(0.92); transition: opacity 0.6s ease, transform 0.6s ease; }
-        .scale-in.visible { opacity: 1; transform: scale(1); }
-
-        .hero-bg { background: linear-gradient(135deg, #f5efe6 0%, #e8dcc8 50%, #d4c4a8 100%); position: relative; overflow: hidden; }
-        .hero-bg::before { content: ''; position: absolute; top: -50%; right: -20%; width: 70%; height: 200%; background: radial-gradient(ellipse, rgba(196,168,124,0.15) 0%, transparent 70%); animation: heroGlow 8s ease-in-out infinite alternate; }
-        @keyframes heroGlow { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-5%, 5%) scale(1.1); } }
-
-        .product-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 20px rgba(0,0,0,0.05); transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); cursor: pointer; position: relative; }
-        .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
-        .product-card:hover .product-img { transform: scale(1.04); }
-
-        .btn-primary { background: linear-gradient(135deg, #c4a87c 0%, #b8956a 100%); color: white; border: none; padding: 14px 28px; border-radius: 50px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s ease; letter-spacing: 0.3px; }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(196,168,124,0.4); }
-        .btn-secondary { background: transparent; color: #c4a87c; border: 2px solid #c4a87c; padding: 12px 28px; border-radius: 50px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s ease; }
-        .btn-secondary:hover { background: #c4a87c; color: white; }
-        .btn-instagram { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: white; border: none; padding: 14px 28px; border-radius: 50px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s ease; }
-        .btn-instagram:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(131,58,180,0.4); }
-
-        .nav-scrolled { background: rgba(255,255,255,0.97) !important; backdrop-filter: blur(20px); box-shadow: 0 2px 30px rgba(0,0,0,0.06); }
-        .category-pill { transition: all 0.3s ease; cursor: pointer; }
-        .category-pill:hover, .category-pill.active { background: #c4a87c; color: white; }
-
-        .marquee { animation: marquee 30s linear infinite; }
-        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-        .floating { animation: floating 3s ease-in-out infinite; }
-        @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
-        .toast { animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s forwards; }
-        @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
-
-        .badge-new { background: linear-gradient(135deg, #2ecc71, #27ae60); }
-        .badge-sale { background: linear-gradient(135deg, #e74c3c, #c0392b); }
-        .badge-hot { background: linear-gradient(135deg, #f39c12, #e67e22); }
-        .badge-bestseller { background: linear-gradient(135deg, #c4a87c, #9a7b52); }
-        .badge-summer { background: linear-gradient(135deg, #f97316, #ea580c); }
-
-        .gallery-container { position: relative; overflow: hidden; border-radius: 16px; }
-        .gallery-track { display: flex; transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-        .gallery-track img { width: 100%; flex-shrink: 0; object-fit: cover; }
-
-        .modal-backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); }
-
-        .feature-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #f5efe6, #e8dcc8); }
-
-        .cart-badge { position: absolute; top: -6px; right: -6px; background: #e74c3c; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-
-        .zoom-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
-        .zoom-overlay img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
-        .zoom-overlay.active { display: flex; }
-
-        @media (max-width: 768px) {
-            .hero-title { font-size: 2.2rem !important; }
-        }
-
-        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-        .nav-menu-item { position: relative; }
-        .nav-menu-item::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background: #c4a87c; transition: width 0.3s ease; }
-        .nav-menu-item:hover::after { width: 100%; }
-
-        .product-img { transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-
-        .banner-gradient { background: linear-gradient(135deg, #f5efe6 0%, #e8dcc8 50%, #d4c4a8 100%); }
-        .banner-dark { background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); }
-
-        .blog-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 20px rgba(0,0,0,0.05); transition: all 0.4s ease; }
-        .blog-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
-
-        .seasonal-badge { position: absolute; top: 12px; right: 12px; z-index: 10; background: linear-gradient(135deg, #f97316, #ea580c); color: white; padding: 6px 14px; border-radius: 50px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
-        .seasonal-badge svg { width: 14px; height: 14px; }
-    </style>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        gold: { 50: '#faf6f0', 100: '#f5efe6', 200: '#e8dcc8', 300: '#d4c4a8', 400: '#c4a87c', 500: '#b8956a', 600: '#9a7b52', 700: '#7d6240' },
-                        cream: { 50: '#fefdfb', 100: '#faf9f7', 200: '#f5f3ef' }
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body>
-
-    <div id="toastContainer" class="fixed top-24 right-4 z-[100] flex flex-col gap-3"></div>
-    <div id="zoomOverlay" class="zoom-overlay" onclick="closeZoom()">
-        <img id="zoomImage" src="" alt="Zoom">
-    </div>
-
-    <!-- Navigation -->
-    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-500 bg-transparent">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <a href="#" class="flex items-center gap-2">
-                    <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/c2ee87cb-c465-4e27-ba14-36c14a6405c5_1.png?v=1779919756" alt="Tehmi Buy" class="h-10 w-auto object-contain">
-                </a>
-                <div class="hidden lg:flex items-center gap-6">
-                    <a href="#home" class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors">Գլխավոր</a>
-                    <a href="#catalog" class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors">Կատալոգ</a>
-                    <div class="relative group">
-                        <button class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors flex items-center gap-1">
-                            Մենյու
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                        <div class="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 py-3 px-2 z-50">
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('bedding')"><span class="text-lg">🛏️</span><span class="text-sm font-medium text-gray-700">Անկողնային Սպիտակեղեն</span></a>
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('nightwear')"><span class="text-lg">👗</span><span class="text-sm font-medium text-gray-700">Գիշերազգեստ</span></a>
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('pillows')"><span class="text-lg">🛋️</span><span class="text-sm font-medium text-gray-700">Բարձի Երեսներ</span></a>
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('sofa')"><span class="text-lg">🪑</span><span class="text-sm font-medium text-gray-700">Բազմոցի Ծածկոցներ</span></a>
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('towels')"><span class="text-lg">🧖</span><span class="text-sm font-medium text-gray-700">Սրբիչներ</span></a>
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('mattress')"><span class="text-lg">🛌</span><span class="text-sm font-medium text-gray-700">Ներքնակի Երեսներ</span></a>
-                            <a href="#catalog" class="flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-gold-50 transition-colors" onclick="filterCategory('summer')"><span class="text-lg">☀️</span><span class="text-sm font-medium text-gray-700">Ամառային Ծածկոցներ</span></a>
-                        </div>
-                    </div>
-                    <a href="#towels" class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors">Սրբիչներ</a>
-                    <a href="#blog" class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors">Բլոգ</a>
-                    <a href="#features" class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors">Առավելություններ</a>
-                    <a href="#contact" class="nav-menu-item text-sm font-medium text-gray-700 hover:text-gold-400 transition-colors">Կապ</a>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleCart()" class="relative p-2 rounded-full hover:bg-white/50 transition-colors">
-                        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        <span id="cartCount" class="cart-badge hidden">0</span>
-                    </button>
-                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-full hover:bg-white/50 transition-colors">
-                        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Mobile Menu -->
-    <div id="mobileMenu" class="fixed inset-0 z-40 bg-white transform translate-x-full transition-transform duration-500 lg:hidden">
-        <div class="flex flex-col items-center justify-center h-full gap-5">
-            <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 p-2"><svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
-            <a href="#home" onclick="toggleMobileMenu()" class="text-xl font-semibold text-gray-800">Գլխավոր</a>
-            <a href="#catalog" onclick="toggleMobileMenu()" class="text-xl font-semibold text-gray-800">Կատալոգ</a>
-            <a href="#towels" onclick="toggleMobileMenu()" class="text-xl font-semibold text-gray-800">🧖 Սրբիչներ</a>
-            <a href="#blog" onclick="toggleMobileMenu()" class="text-xl font-semibold text-gray-800">📝 Բլոգ</a>
-            <a href="#features" onclick="toggleMobileMenu()" class="text-xl font-semibold text-gray-800">Առավելություններ</a>
-            <a href="#contact" onclick="toggleMobileMenu()" class="text-xl font-semibold text-gray-800">Կապ</a>
-        </div>
-    </div>
-
-    <!-- Hero -->
-    <section id="home" class="hero-bg min-h-screen flex items-center pt-16">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8 py-16">
-            <div class="grid lg:grid-cols-2 gap-10 items-center">
-                <div class="fade-in-left">
-                    <div class="inline-flex items-center gap-2 bg-white/60 backdrop-blur-sm px-4 py-2 rounded-full mb-5">
-                        <span class="w-2 h-2 bg-gold-400 rounded-full animate-pulse"></span>
-                        <span class="text-xs font-semibold text-gold-600 tracking-wider">ՆՈՐ ՀԱՎԱՔԱԾՈՒ 2026</span>
-                    </div>
-                    <h1 class="hero-title text-4xl lg:text-6xl font-extrabold text-gray-900 leading-tight mb-5">
-                        Անկողնային<br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-gold-600">Սպիտակեղենի</span><br>
-                        Հոյակապ Աշխարհ
-                    </h1>
-                    <p class="text-base text-gray-600 mb-8 max-w-lg leading-relaxed">
-                        Բարձրորակ սպիտակեղեն, սրբիչներ, գիշերազգեստներ և շատ ավելին։ Յուրաքանչյուր արտադրանք պատրաստված է բնական գործվածքներից։
-                    </p>
-                    <div class="flex flex-wrap gap-3">
-                        <a href="#catalog" class="btn-primary">Դիտել Կատալոգը</a>
-                        <a href="#towels" class="btn-secondary">🧖 Սրբիչներ</a>
-                    </div>
-                </div>
-                <div class="fade-in-right relative">
-                    <div class="relative">
-                        <div class="absolute -inset-4 bg-gradient-to-br from-gold-200/40 to-gold-400/20 rounded-3xl blur-2xl"></div>
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bedding_in_room_2K_202607052328.jpg?v=1783618654" alt="Tehmi Buy Collection" class="relative rounded-3xl shadow-2xl w-full object-cover" style="aspect-ratio: 4/5;">
-                        <div class="absolute -bottom-5 -left-5 bg-white rounded-2xl p-4 shadow-xl floating">
-                            <div class="flex items-center gap-2">
-                                <div class="w-9 h-9 bg-gold-100 rounded-full flex items-center justify-center">
-                                    <svg class="w-4 h-4 text-gold-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                </div>
-                                <div><p class="text-xs font-semibold text-gray-900">Premium Որակ</p><p class="text-[10px] text-gray-400">Բնական գործվածքներ</p></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Marquee -->
-    <div class="bg-gold-400 py-2.5 overflow-hidden">
-        <div class="flex whitespace-nowrap marquee">
-            <span class="text-white text-xs font-semibold mx-6">✦ ԱՆՎՃԱՐ ԱՌԱՔՈՒՄ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ԲՆԱԿԱՆ ԳՈՐԾՎԱԾՔՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ 100% ԵՐԱՇԽԻՔ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՆՈՐ ՀԱՎԱԾԱԾՈՒ 2026</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՍՐԲԻՉՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ԳԻՇԵՐԱԶԳԵՍՏՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՊՐԵՄԻՈՒՄ ՈՐԱԿ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՀԱՃԱԽՈՐԴԱՍԻՐԱԿԱՆ ԳՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ԱՆՎՃԱՐ ԱՌԱՔՈՒՄ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ԲՆԱԿԱՆ ԳՈՐԾՎԱԾՔՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ 100% ԵՐԱՇԽԻՔ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՆՈՐ ՀԱՎԱԾԱԾՈՒ 2026</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՍՐԲԻՉՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ԳԻՇԵՐԱԶԳԵՍՏՆԵՐ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՊՐԵՄԻՈՒՄ ՈՐԱԿ</span>
-            <span class="text-white text-xs font-semibold mx-6">✦ ՀԱՃԱԽՈՐԴԱՍԻՐԱԿԱՆ ԳՆԵՐ</span>
-        </div>
-    </div>
-
-    <!-- Features -->
-    <section id="features" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="text-center mb-14 fade-in">
-                <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">Ինչու Մեզ Ընտրել</span>
-                <h2 class="text-3xl font-bold text-gray-900 mt-3">Մեր Առավելությունները</h2>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="fade-in text-center group" style="transition-delay:0.1s">
-                    <div class="feature-icon mx-auto mb-4 group-hover:scale-110 transition-transform"><svg class="w-6 h-6 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg></div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-1">Պրեմիում Որակ</h3>
-                    <p class="text-xs text-gray-500 leading-relaxed">Բարձրորակ բնական գործվածքներ, որոնք երկար են ծառայում</p>
-                </div>
-                <div class="fade-in text-center group" style="transition-delay:0.2s">
-                    <div class="feature-icon mx-auto mb-4 group-hover:scale-110 transition-transform"><svg class="w-6 h-6 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-1">Արագ Առաքում</h3>
-                    <p class="text-xs text-gray-500 leading-relaxed">Արագ առաքում ամբողջ ՀՀ տարածքում</p>
-                </div>
-                <div class="fade-in text-center group" style="transition-delay:0.3s">
-                    <div class="feature-icon mx-auto mb-4 group-hover:scale-110 transition-transform"><svg class="w-6 h-6 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-1">100% Երաշխիք</h3>
-                    <p class="text-xs text-gray-500 leading-relaxed">Արտադրանքի որակի ամբողջական երաշխիք</p>
-                </div>
-                <div class="fade-in text-center group" style="transition-delay:0.4s">
-                    <div class="feature-icon mx-auto mb-4 group-hover:scale-110 transition-transform"><svg class="w-6 h-6 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-1">Մատչելի Գներ</h3>
-                    <p class="text-xs text-gray-500 leading-relaxed">Մրցունակ գներ և հատուկ զեղչեր մշտական հաճախորդների համար</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Banner 1: Promo -->
-    <section class="py-16 banner-gradient relative overflow-hidden">
-        <div class="absolute inset-0 opacity-20">
-            <div class="absolute top-5 left-10 w-32 h-32 bg-white rounded-full blur-3xl"></div>
-            <div class="absolute bottom-5 right-10 w-48 h-48 bg-white rounded-full blur-3xl"></div>
-        </div>
-        <div class="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
-            <div class="flex flex-col lg:flex-row items-center justify-between gap-8 fade-in">
-                <div class="text-center lg:text-left">
-                    <span class="inline-block bg-white/80 text-gold-600 text-xs font-bold px-4 py-1.5 rounded-full mb-4">🔥 ՀԱՏՈՒԿ ԱՌԱՋԱՐԿ</span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Նոր Սրբիչների Հավաքածու</h2>
-                    <p class="text-gray-600 max-w-md">Բարձրորակ, փափուկ սրբիչներ՝ ձեր լոգասենյակի համար։ Անհատական չափսերով կարում։</p>
-                </div>
-                <a href="#towels" class="btn-primary whitespace-nowrap">Դիտել Սրբիչները →</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Catalog -->
-    <section id="catalog" class="py-20 bg-cream-100">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="text-center mb-12 fade-in">
-                <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">Մեր Հավաքածուն</span>
-                <h2 class="text-3xl font-bold text-gray-900 mt-3 mb-3">Անկողնային Սպիտակեղենի Կատալոգ</h2>
-                <p class="text-gray-500 max-w-xl mx-auto text-sm">Ընտրեք ձեր նախընտրած հավաքածուն մեր լայն տեսականուց։ Յուրաքանչյուր արտադրանք պատրաստված է բարձրորակ նյութերից։</p>
-            </div>
-            <div class="flex flex-wrap justify-center gap-2 mb-10 fade-in">
-                <button class="category-pill active px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="all">Բոլորը</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="bedding">Անկողնային</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="nightwear">Գիշերազգեստ</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="pillows">Բարձի Երեսներ</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="sofa">Բազմոցի Ծածկոցներ</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="towels">Սրբիչներ</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="mattress">Ներքնակի Երեսներ</button>
-                <button class="category-pill px-5 py-2 rounded-full text-xs font-medium bg-white text-gray-600 shadow-sm" data-category="summer">☀️ Ամառային</button>
-            </div>
-            <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
-        </div>
-    </section>
-
-    <!-- Towels Section -->
-    <section id="towels" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="text-center mb-12 fade-in">
-                <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">🧖 Նոր Բաժին</span>
-                <h2 class="text-3xl font-bold text-gray-900 mt-3 mb-3">Սրբիչների Հավաքածու</h2>
-                <p class="text-gray-500 max-w-xl mx-auto text-sm">Բարձրորակ, փափուկ և դիմացկուն սրբիչներ՝ ձեր լոգասենյակի և խոհանոցի համար։ Բնական բամբակից, անհատական չափսերով։</p>
-            </div>
-            <div class="grid lg:grid-cols-2 gap-6 mb-10 fade-in">
-                <div class="gallery-container rounded-2xl overflow-hidden shadow-lg" style="aspect-ratio:4/3" id="towel-gallery-main">
-                    <div class="gallery-track h-full" id="towel-track-main">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081653.jpg?v=1783629020" alt="Սրբիչներ" class="h-full w-full object-cover flex-shrink-0 cursor-zoom-in" onclick="openZoom(this.src)" style="aspect-ratio:4/3">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340.jpg?v=1783629019" alt="Սրբիչներ" class="h-full w-full object-cover flex-shrink-0 cursor-zoom-in" onclick="openZoom(this.src)" style="aspect-ratio:4/3">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652_36afba56-072b-45bd-b0c1-71fc80e949aa.jpg?v=1783629019" alt="Սրբիչներ" class="h-full w-full object-cover flex-shrink-0 cursor-zoom-in" onclick="openZoom(this.src)" style="aspect-ratio:4/3">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652.jpg?v=1783629019" alt="Սրբիչներ" class="h-full w-full object-cover flex-shrink-0 cursor-zoom-in" onclick="openZoom(this.src)" style="aspect-ratio:4/3">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605182339_80c9fb17-8864-4fce-9ed1-167c8f6947e1.jpg?v=1783629019" alt="Սրբիչներ" class="h-full w-full object-cover flex-shrink-0 cursor-zoom-in" onclick="openZoom(this.src)" style="aspect-ratio:4/3">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340_2652f72b-18e4-4655-9f52-d32ac92c138e.jpg?v=1783629055" alt="Սրբիչներ" class="h-full w-full object-cover flex-shrink-0 cursor-zoom-in" onclick="openZoom(this.src)" style="aspect-ratio:4/3">
-                    </div>
-                    <button onclick="slideTowelGallery(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-sm z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button>
-                    <button onclick="slideTowelGallery(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-sm z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
-                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10" id="towelDots"></div>
-                </div>
-                <div class="flex flex-col gap-6 justify-center">
-                    <div class="fade-in-right">
-                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Պրեմիում Սրբիչներ</h3>
-                        <p class="text-gray-600 text-sm leading-relaxed mb-6">Մեր սրբիչները պատրաստված են 100% բնական բամբակից՝ առավելագույն փափկության և ներծծողականության համար։ Դիմացկուն, հիպոալերգենիկ և էկոլոգիական մաքուր։</p>
-                        <ul class="space-y-3 mb-6">
-                            <li class="flex items-center gap-2"><span class="w-5 h-5 bg-gold-100 rounded-full flex items-center justify-center text-gold-500 text-xs">✓</span><span class="text-sm text-gray-600">100% բնական բամբակ</span></li>
-                            <li class="flex items-center gap-2"><span class="w-5 h-5 bg-gold-100 rounded-full flex items-center justify-center text-gold-500 text-xs">✓</span><span class="text-sm text-gray-600">Անհատական չափսերով կարում</span></li>
-                            <li class="flex items-center gap-2"><span class="w-5 h-5 bg-gold-100 rounded-full flex items-center justify-center text-gold-500 text-xs">✓</span><span class="text-sm text-gray-600">Բարձր ներծծողականություն</span></li>
-                            <li class="flex items-center gap-2"><span class="w-5 h-5 bg-gold-100 rounded-full flex items-center justify-center text-gold-500 text-xs">✓</span><span class="text-sm text-gray-600">Դիմացկուն և երկարակյաց</span></li>
-                            <li class="flex items-center gap-2"><span class="w-5 h-5 bg-gold-100 rounded-full flex items-center justify-center text-gold-500 text-xs">✓</span><span class="text-sm text-gray-600">Հիպոալերգենիկ</span></li>
-                        </ul>
-                        <div class="flex gap-3">
-                            <button onclick="addToCart(18)" class="btn-primary text-sm">🛒 Ավելացնել Զամբյուղ</button>
-                            <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="btn-primary text-sm">📩 Պատվիրել</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 fade-in">
-                <div class="scale-in overflow-hidden rounded-2xl group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081653.jpg?v=1783629020')"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081653.jpg?v=1783629020" alt="Սրբիչ" class="w-full h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-700 rounded-2xl"></div>
-                <div class="scale-in overflow-hidden rounded-2xl group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340.jpg?v=1783629019')" style="transition-delay:0.1s"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340.jpg?v=1783629019" alt="Սրբիչ" class="w-full h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-700 rounded-2xl"></div>
-                <div class="scale-in overflow-hidden rounded-2xl group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652_36afba56-072b-45bd-b0c1-71fc80e949aa.jpg?v=1783629019')" style="transition-delay:0.2s"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652_36afba56-072b-45bd-b0c1-71fc80e949aa.jpg?v=1783629019" alt="Սրբիչ" class="w-full h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-700 rounded-2xl"></div>
-                <div class="scale-in overflow-hidden rounded-2xl group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652.jpg?v=1783629019')" style="transition-delay:0.3s"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652.jpg?v=1783629019" alt="Սրբիչ" class="w-full h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-700 rounded-2xl"></div>
-                <div class="scale-in overflow-hidden rounded-2xl group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605182339_80c9fb17-8864-4fce-9ed1-167c8f6947e1.jpg?v=1783629019')" style="transition-delay:0.4s"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605182339_80c9fb17-8864-4fce-9ed1-167c8f6947e1.jpg?v=1783629019" alt="Սրբիչ" class="w-full h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-700 rounded-2xl"></div>
-                <div class="scale-in overflow-hidden rounded-2xl group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340_2652f72b-18e4-4655-9f52-d32ac92c138e.jpg?v=1783629055')" style="transition-delay:0.5s"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340_2652f72b-18e4-4655-9f52-d32ac92c138e.jpg?v=1783629055" alt="Սրբիչ" class="w-full h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-700 rounded-2xl"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Banner 2: Instagram CTA -->
-    <section class="py-16 banner-dark relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10">
-            <div class="absolute top-10 right-20 w-40 h-40 bg-gold-400 rounded-full blur-3xl"></div>
-            <div class="absolute bottom-10 left-20 w-60 h-60 bg-gold-400 rounded-full blur-3xl"></div>
-        </div>
-        <div class="max-w-4xl mx-auto px-4 lg:px-8 text-center relative z-10 fade-in">
-            <div class="text-5xl mb-4">📸</div>
-            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Հետևեք Մեզ Instagram-ում</h2>
-            <p class="text-gray-300 mb-8 max-w-lg mx-auto text-sm">Տեսեք մեր նոր հավաքածուները, ակցիաները և հաճախորդների ակնարկները Instagram-ում։</p>
-            <div class="flex flex-wrap justify-center gap-4">
-                <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="btn-instagram text-base px-8 py-3.5 inline-flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-                    Instagram
-                </a>
-                <a href="https://www.facebook.com/profile.php?id=61589899370178" target="_blank" class="btn-secondary text-base px-8 py-3.5 inline-flex items-center gap-2 border-white text-white hover:bg-white hover:text-gray-900">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                    Facebook
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Blog Section -->
-    <section id="blog" class="py-20 bg-cream-100">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="text-center mb-14 fade-in">
-                <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">📝 Բլոգ</span>
-                <h2 class="text-3xl font-bold text-gray-900 mt-3 mb-3">Օգտակար Հոդվածներ</h2>
-                <p class="text-gray-500 max-w-lg mx-auto text-sm">Կարդացեք օգտակար խորհուրդներ, թրենդներ և նորություններ անկողնային սպիտակեղենի աշխարհից։</p>
-            </div>
-            <div class="blog-card mb-10 fade-in-left">
-                <div class="grid lg:grid-cols-2">
-                    <div class="relative overflow-hidden">
-                        <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605261911.jpg?v=1779919689" alt="Ամսվա Bestseller" class="w-full h-80 lg:h-full object-cover hover:scale-105 transition-transform duration-700">
-                        <div class="absolute top-4 left-4"><span class="bg-gold-400 text-white text-xs font-bold px-4 py-1.5 rounded-full">🏆 Ամսվա Bestseller</span></div>
-                    </div>
-                    <div class="p-8 lg:p-12 flex flex-col justify-center">
-                        <div class="flex items-center gap-3 mb-4"><span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">📅 Հուլիս 2026</span><span class="text-xs text-gold-400 font-semibold">3 րոպե ընթերցում</span></div>
-                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Ամսվա Bestseller — Ինչու՞ է այս հավաքածուն դարձել ամենավաճառվողը</h3>
-                        <p class="text-gray-600 text-sm leading-relaxed mb-4">Ամեն ամիս մեր հաճախորդներն ընտրում են մեկ հատուկ հավաքածու, որը դառնում է ամենասիրվածը։ Այս ամիս այդ պատիվը ստացավ մեր դասական սատինե հավաքածուն։</p>
-                        <p class="text-gray-600 text-sm leading-relaxed mb-6">Պատճառները պարզ են՝ բնական գործվածք, դիմացկուն գույներ, կատարյալ կարեր և մատչելի գին։ Ահա թե ինչու մեր հաճախորդները վերադառնում են նորից և նորից։</p>
-                        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-gold-200 rounded-full flex items-center justify-center text-gold-600 font-bold text-sm">T</div><div><p class="font-semibold text-gray-900 text-sm">Tehmi Buy Team</p><p class="text-xs text-gray-400">Հուլիս 2026</p></div></div>
-                    </div>
-                </div>
-            </div>
-            <div class="blog-card mb-10 fade-in-right">
-                <div class="grid lg:grid-cols-2">
-                    <div class="p-8 lg:p-12 flex flex-col justify-center order-2 lg:order-1">
-                        <div class="flex items-center gap-3 mb-4"><span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">📅 Հուլիս 2026</span><span class="text-xs text-gold-400 font-semibold">5 րոպե ընթերցում</span></div>
-                        <h3 class="text-2xl font-bold text-gray-900 mb-4">🧖 Ինչպես ընտրել ճիշտ սրբիչը</h3>
-                        <p class="text-gray-600 text-sm leading-relaxed mb-4">Սրբիչի ընտրությունը կարևոր է ձեր լոգասենյակի հարմարավետության համար։ Բամբակե սրբիչները ամենատարածվածն են՝ իրենց փափկության և ներծծողականության շնորհիվ։</p>
-                        <ul class="space-y-2 mb-6">
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Ընտրեք 100% բամբակ՝ առավելագույն փափկության համար</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Չափսը կարևոր է՝ մարմնի սրբիչը պետք է լինի առնվազն 70×140 սմ</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Խտությունը՝ 400-600 GSM իդեալական է ամենօրյա օգտագործման համար</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Լվացեք առանձին՝ գույները պահպանելու համար</li>
-                        </ul>
-                        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-gold-200 rounded-full flex items-center justify-center text-gold-600 font-bold text-sm">T</div><div><p class="font-semibold text-gray-900 text-sm">Tehmi Buy Team</p><p class="text-xs text-gray-400">Հուլիս 2026</p></div></div>
-                    </div>
-                    <div class="relative overflow-hidden order-1 lg:order-2"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081653.jpg?v=1783629020" alt="Սրբիչների ուղեցույց" class="w-full h-80 lg:h-full object-cover hover:scale-105 transition-transform duration-700"><div class="absolute top-4 left-4"><span class="bg-green-500 text-white text-xs font-bold px-4 py-1.5 rounded-full">📝 Օգտակար</span></div></div>
-                </div>
-            </div>
-            <div class="blog-card fade-in">
-                <div class="grid lg:grid-cols-2">
-                    <div class="relative overflow-hidden"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605112110.jpg?v=1779919722" alt="Խնամքի ուղեցույց" class="w-full h-80 lg:h-full object-cover hover:scale-105 transition-transform duration-700"><div class="absolute top-4 left-4"><span class="bg-purple-500 text-white text-xs font-bold px-4 py-1.5 rounded-full">💡 Խորհուրդներ</span></div></div>
-                    <div class="p-8 lg:p-12 flex flex-col justify-center">
-                        <div class="flex items-center gap-3 mb-4"><span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">📅 Հուլիս 2026</span><span class="text-xs text-gold-400 font-semibold">4 րոպե ընթերցում</span></div>
-                        <h3 class="text-2xl font-bold text-gray-900 mb-4">🧺 Ինչպես խնամել ձեր անկողնային սպիտակեղենը</h3>
-                        <p class="text-gray-600 text-sm leading-relaxed mb-4">Ճիշտ խնամքը երկարաձգում է ձեր սպիտակեղենի կյանքը։ Ահա մեր լավագույն խորհուրդները.</p>
-                        <ul class="space-y-2 mb-6">
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Լվացեք 30-40°C ջերմաստիճանով</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Օգտագործեք նուրբ լվացքի միջոցներ</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Չորացրեք ստվերում՝ գույները պահպանելու համար</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Մի՛ օգտագործեք սպիտակեցնող նյութեր</li>
-                            <li class="flex items-start gap-2 text-sm text-gray-600"><span class="text-gold-400 mt-0.5">•</span> Դարդկեք արդուկով միջին ջերմաստիճանով</li>
-                        </ul>
-                        <div class="flex items-center gap-3"><div class="w-10 h-10 bg-gold-200 rounded-full flex items-center justify-center text-gold-600 font-bold text-sm">T</div><div><p class="font-semibold text-gray-900 text-sm">Tehmi Buy Team</p><p class="text-xs text-gray-400">Հուլիս 2026</p></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Banner 3: Custom Order -->
-    <section class="py-16 banner-gradient relative overflow-hidden">
-        <div class="absolute inset-0 opacity-15">
-            <div class="absolute top-0 right-0 w-64 h-64 bg-gold-300 rounded-full blur-3xl"></div>
-            <div class="absolute bottom-0 left-0 w-48 h-48 bg-gold-200 rounded-full blur-3xl"></div>
-        </div>
-        <div class="max-w-5xl mx-auto px-4 lg:px-8 relative z-10">
-            <div class="grid lg:grid-cols-2 gap-10 items-center fade-in">
-                <div>
-                    <span class="inline-block bg-white/80 text-gold-600 text-xs font-bold px-4 py-1.5 rounded-full mb-4">✨ ԱՆՀԱՏԱԿԱՆ ՊԱՏՎԵՐ</span>
-                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Ձեր Նախընտրած Գույնով և Չափսով</h2>
-                    <p class="text-gray-600 mb-6 leading-relaxed">Մենք պատրաստում ենք անկողնային սպիտակեղեն ձեր ընտրած գույնով և չափսով։ Յուրաքանչյուր պատվեր կարվում է անհատապես՝ ձեր ցանկություններին համապատասխան։</p>
-                    <div class="grid grid-cols-2 gap-4 mb-6">
-                        <div class="bg-white/60 rounded-xl p-4 text-center"><p class="text-2xl mb-1">🎨</p><p class="text-sm font-semibold text-gray-900">Ցանկացած Գույն</p></div>
-                        <div class="bg-white/60 rounded-xl p-4 text-center"><p class="text-2xl mb-1">📏</p><p class="text-sm font-semibold text-gray-900">Ցանկացած Չափս</p></div>
-                        <div class="bg-white/60 rounded-xl p-4 text-center"><p class="text-2xl mb-1">🧵</p><p class="text-sm font-semibold text-gray-900">Ձեռքի Կար</p></div>
-                        <div class="bg-white/60 rounded-xl p-4 text-center"><p class="text-2xl mb-1">📦</p><p class="text-sm font-semibold text-gray-900">Արագ Առաքում</p></div>
-                    </div>
-                    <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="btn-primary inline-flex items-center gap-2">📩 Պատվիրել Instagram-ով</a>
-                </div>
-                <div class="relative"><img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/22.png?v=1779919639" alt="Custom Order" class="rounded-2xl shadow-xl w-full object-cover" style="aspect-ratio: 4/3;"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Testimonials -->
-     <section class="py-20 bg-gradient-to-br from-gold-50 via-cream-100 to-gold-100 relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10">
-            <div class="absolute top-10 left-20 w-40 h-40 bg-gold-400 rounded-full blur-3xl"></div>
-            <div class="absolute bottom-10 right-20 w-56 h-56 bg-gold-300 rounded-full blur-3xl"></div>
-        </div>
-        <div class="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
-            <div class="text-center mb-14 fade-in">
-                <span class="inline-flex items-center gap-2 bg-gold-400 text-white text-xs font-bold px-5 py-2 rounded-full mb-4 shadow-lg">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    BESTSELLER
-                </span>
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-3 mb-3">Ամենավաճառվող Բարձերը</h2>
-                <p class="text-gray-500 max-w-xl mx-auto text-sm">Մեր հաճախորդների կողմից ամենաշատ ընտրված բարձերը՝ պրեմիում որակով և անհատական դիզայնով։</p>
-            </div>
-            <div class="grid md:grid-cols-2 gap-8">
-                <!-- Pillow 1 -->
-                <div class="fade-in-left relative group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_first_pillow_second_2K_202607171801.jpg?v=1784388615')">
-                    <div class="bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 group-hover:shadow-2xl group-hover:-translate-y-2">
-                        <div class="relative overflow-hidden">
-                            <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_first_pillow_second_2K_202607171801.jpg?v=1784388615" alt="Bestseller Բարձ" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" style="aspect-ratio: 4/3;">
-                            <div class="absolute top-4 left-4">
-                                <span class="bg-gold-400 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">⭐ BESTSELLER</span>
-                            </div>
-                            <div class="absolute top-4 right-4">
-                                <span class="bg-white/90 text-gold-600 text-xs font-bold px-3 py-1.5 rounded-full shadow">🏆 #1 Վաճառք</span>
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <h3 class="text-xl font-bold text-gray-900 mb-2">Պրեմիում Բարձ</h3>
-                            <p class="text-gray-600 text-sm leading-relaxed mb-4">Բարձրորակ բարձ՝ անհատական կարով։ Փափուկ, հարմարավետ և դիմացկուն՝ կատարյալ քնի համար։</p>
-                            <div class="flex items-center gap-2 mb-4">
-                                <div class="flex gap-0.5">
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                </div>
-                                <span class="text-xs text-gray-400">5.0</span>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="addToCart(28)" class="btn-primary text-xs py-2.5 flex-1">🛒 Ավելացնել Զամբյուղ</button>
-                                <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="btn-primary text-xs py-2.5 px-4 whitespace-nowrap">📩 Պատվիրել</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Pillow 2 -->
-                <div class="fade-in-right relative group cursor-pointer" onclick="openZoom('https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_closer_2K_202607171751_1.jpg?v=1784388615')">
-                    <div class="bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 group-hover:shadow-2xl group-hover:-translate-y-2">
-                        <div class="relative overflow-hidden">
-                            <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_closer_2K_202607171751_1.jpg?v=1784388615" alt="Bestseller Բարձ" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" style="aspect-ratio: 4/3;">
-                            <div class="absolute top-4 left-4">
-                                <span class="bg-gold-400 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">⭐ BESTSELLER</span>
-                            </div>
-                            <div class="absolute top-4 right-4">
-                                <span class="bg-white/90 text-gold-600 text-xs font-bold px-3 py-1.5 rounded-full shadow">🏆 #2 Վաճառք</span>
-                            </div>
-                        </div>
-                        <div class="p-6">
-                            <h3 class="text-xl font-bold text-gray-900 mb-2">Էլեգանտ Բարձ</h3>
-                            <p class="text-gray-600 text-sm leading-relaxed mb-4">Էլեգանտ դիզայնով բարձ՝ պրեմիում գործվածքից։ Կատարյալ համադրություն ձեր ննջասենյակի հետ։</p>
-                            <div class="flex items-center gap-2 mb-4">
-                                <div class="flex gap-0.5">
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                </div>
-                                <span class="text-xs text-gray-400">5.0</span>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="addToCart(29)" class="btn-primary text-xs py-2.5 flex-1">🛒 Ավելացնել Զամբյուղ</button>
-                                <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="btn-primary text-xs py-2.5 px-4 whitespace-nowrap">📩 Պատվիրել</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- Testimonials -->
-    <section class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="text-center mb-14 fade-in">
-                <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">Ակնարկներ</span>
-                <h2 class="text-3xl font-bold text-gray-900 mt-3">Ինչ են Ասում Մեր Հաճախորդները</h2>
-            </div>
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="fade-in bg-cream-100 rounded-2xl p-7">
-                    <div class="flex gap-0.5 mb-3">
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    </div>
-                    <p class="text-gray-600 text-sm mb-5 leading-relaxed">"Շատ գեղեցիկ և որակյալ սպիտակեղեն է։ Արդեն երկրորդ անգամն է պատվիրում եմ և շատ գոհ եմ։ Խորհուրդ եմ տալիս բոլորին։"</p>
-                    <div class="flex items-center gap-3"><div class="w-9 h-9 bg-gold-200 rounded-full flex items-center justify-center text-gold-600 font-bold text-sm">Ա</div><div><p class="font-semibold text-gray-900 text-sm">Աննա Մ.</p><p class="text-xs text-gray-400">Երևան</p></div></div>
-                </div>
-                <div class="fade-in bg-cream-100 rounded-2xl p-7" style="transition-delay:0.15s">
-                    <div class="flex gap-0.5 mb-3">
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    </div>
-                    <p class="text-gray-600 text-sm mb-5 leading-relaxed">"Հիանալի սպասարկում և արագ առաքում։ Սպիտակեղենը շատ փափուկ և հաճելի է մաշկի համար։ Շնորհակալ եմ Tehmi Buy-ին։"</p>
-                    <div class="flex items-center gap-3"><div class="w-9 h-9 bg-gold-200 rounded-full flex items-center justify-center text-gold-600 font-bold text-sm">Շ</div><div><p class="font-semibold text-gray-900 text-sm">Շուշանիկ Ս.</p><p class="text-xs text-gray-400">Գյումրի</p></div></div>
-                </div>
-                <div class="fade-in bg-cream-100 rounded-2xl p-7" style="transition-delay:0.3s">
-                    <div class="flex gap-0.5 mb-3">
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    </div>
-                    <p class="text-gray-600 text-sm mb-5 leading-relaxed">"Գնեցի նվեր մորս համար և նա շատ ուրախացավ։ Գույները չեն խամրում լվացումից հետո։ Հիանալի որակ է։"</p>
-                    <div class="flex items-center gap-3"><div class="w-9 h-9 bg-gold-200 rounded-full flex items-center justify-center text-gold-600 font-bold text-sm">Մ</div><div><p class="font-semibold text-gray-900 text-sm">Մարիամ Հ.</p><p class="text-xs text-gray-400">Վանաձոր</p></div></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="py-20 bg-cream-100">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="text-center mb-14 fade-in">
-                <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">Կապ</span>
-                <h2 class="text-3xl font-bold text-gray-900 mt-3">Կապվեք Մեզ Հետ</h2>
-                <p class="text-gray-500 max-w-lg mx-auto text-sm mt-3">Ունե՞ք հարցեր կամ ցանկանում եք պատվիրել։ Գրեք մեզ, և մենք կպատասխանենք հնարավորինս շուտ։</p>
-            </div>
-            <div class="max-w-2xl mx-auto">
-                <div class="bg-white rounded-2xl p-8 shadow-sm fade-in">
-                    <div class="space-y-6">
-                        <div class="flex items-start gap-4">
-                            <div class="w-11 h-11 bg-gold-100 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
-                            <div><p class="font-semibold text-gray-900 text-sm">Հասցե</p><p class="text-gray-500 text-sm">Էջմիածին, գ․ Այգեշատ</p></div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div class="w-11 h-11 bg-gold-100 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-gold-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></div>
-                            <div><p class="font-semibold text-gray-900 text-sm">Instagram</p><a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="text-gold-400 text-sm hover:text-gold-600 transition-colors">@tehmi._.buy</a></div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div class="w-11 h-11 bg-gold-100 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-gold-500" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></div>
-                            <div><p class="font-semibold text-gray-900 text-sm">Facebook</p><a href="https://www.facebook.com/profile.php?id=61589899370178" target="_blank" class="text-gold-400 text-sm hover:text-gold-600 transition-colors">Tehmi Buy</a></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-14">
-        <div class="max-w-7xl mx-auto px-4 lg:px-8">
-            <div class="grid md:grid-cols-3 gap-10 mb-10">
-                <div>
-                    <img src="https://cdn.shopify.com/s/files/1/0796/1994/8567/files/c2ee87cb-c465-4e27-ba14-36c14a6405c5_1.png?v=1779919756" alt="Tehmi Buy" class="h-9 w-auto mb-4 brightness-0 invert">
-                    <p class="text-gray-400 text-xs leading-relaxed">Բարձրորակ անկողնային սպիտակեղեն, սրբիչներ և գիշերազգեստներ՝ ձեր հարմարավետ կյանքի համար։</p>
-                </div>
-                <div>
-                    <h4 class="font-semibold text-sm mb-3">Արագ Հղումներ</h4>
-                    <ul class="space-y-2">
-                        <li><a href="#home" class="text-gray-400 text-xs hover:text-gold-400 transition-colors">Գլխավոր</a></li>
-                        <li><a href="#catalog" class="text-gray-400 text-xs hover:text-gold-400 transition-colors">Կատալոգ</a></li>
-                        <li><a href="#towels" class="text-gray-400 text-xs hover:text-gold-400 transition-colors">Սրբիչներ</a></li>
-                        <li><a href="#blog" class="text-gray-400 text-xs hover:text-gold-400 transition-colors">Բլոգ</a></li>
-                        <li><a href="#contact" class="text-gray-400 text-xs hover:text-gold-400 transition-colors">Կապ</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-semibold text-sm mb-3">Հետևեք Մեզ</h4>
-                    <div class="flex gap-3">
-                        <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-gold-400 transition-colors"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
-                        <a href="https://www.facebook.com/profile.php?id=61589899370178" target="_blank" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-gold-400 transition-colors"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
-                    </div>
-                </div>
-            </div>
-            <div class="border-t border-gray-800 pt-6 text-center"><p class="text-gray-500 text-xs">© 2026 Tehmi Buy. Բոլոր իրավունքները պաշտպանված են։</p></div>
-        </div>
-    </footer>
-
-    <!-- Cart Modal -->
-    <div id="cartModal" class="fixed inset-0 z-50 hidden">
-        <div class="modal-backdrop absolute inset-0" onclick="toggleCart()"></div>
-        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-500" id="cartPanel">
-            <div class="flex flex-col h-full">
-                <div class="flex items-center justify-between p-5 border-b">
-                    <h3 class="text-lg font-bold text-gray-900">Զամբյուղ</h3>
-                    <button onclick="toggleCart()" class="p-1.5 rounded-full hover:bg-gray-100 transition-colors"><svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
-                </div>
-                <div id="cartItems" class="flex-1 overflow-y-auto p-5">
-                    <div id="emptyCart" class="flex flex-col items-center justify-center h-full text-center"><svg class="w-14 h-14 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><p class="text-gray-400">Զամբյուղը դատարկ է</p></div>
-                </div>
-                <div id="cartFooter" class="hidden border-t p-5 space-y-3">
-                    <button onclick="orderFromCart()" class="btn-primary w-full">📩 Պատվիրել Instagram-ով</button>
-                    <button onclick="toggleCart()" class="btn-secondary w-full text-sm py-2.5">Շարունակել Գնումները</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Product Modal -->
-    <div id="productModal" class="fixed inset-0 z-50 hidden">
-        <div class="modal-backdrop absolute inset-0" onclick="closeProductModal()"></div>
-        <div class="absolute inset-3 md:inset-10 bg-white rounded-2xl shadow-2xl overflow-hidden transform scale-95 opacity-0 transition-all duration-500" id="productPanel">
-            <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/80 hover:bg-white transition-colors shadow-lg"><svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
-            <div class="grid md:grid-cols-2 h-full overflow-y-auto" id="productModalContent"></div>
-        </div>
-    </div>
-
-    <script>
-        const products = [
-            { id: 1, title: "Անկողնային Սպիտակեղեն՝ Լյուքս", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bedding_in_room_2K_202607052328.jpg?v=1783618654", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bedding_in_room_2K_202607052329.jpg?v=1783618698"], description: "Կարող եք պատվիրել Tehmi Buy-ից անկողնային սպիտակեղեն, կարված լյուքս կտորից։\nԸնդունում ենք պատվերներ՝ ըստ ձեր նախընտրած գույնի 🎨 և չափսի📏", badge: null },
-            { id: 2, title: "Սատինե Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/1-______202606220212.jpg?v=1783619649", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202606220209.jpg?v=1783619657"], description: "Սիրով Ձեզ ենք ներկայացնում ևս մի գերշքեղ մոդել, որը մեծ հավանության էր արժանացել Ձեր կողմից🩵🥹\n\nԱնկողնային սպիտակեղեն՝ Սատին։", badge: "bestseller" },
-            { id: 3, title: "Ծաղկային Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606192044.jpg?v=1783619665", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202606192050.jpg?v=1783619699"], description: "🌸 Նրբություն, հարմարավետություն և շքեղություն՝ մեկ հավաքածուում։ 💜\n\nԹարմացրեք Ձեր ննջասենյակի տեսքը այս գեղեցիկ ծաղկային անկողնային սպիտակեղենով և վայելեք կատարյալ հանգիստը։ ✨", badge: "free-pillow" },
-            { id: 4, title: "Ակցիա — Նոր Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606301912.jpg?v=1783619684", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606302016.jpg?v=1783619690"], description: "✨Ակցիա, միայն 10 օր✨\n\n🫴🏻Ձեռք բերեք այս շքեղ անկողնային սպիտակեղենը 20,000 դրամով 30,000 դրամի փոխարեն։ ✨🚀", badge: "sale" },
-            { id: 5, title: "Ծաղկային Հավաքածու", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/1-__________202606241548.jpg?v=1783619697", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606241550.jpg?v=1783619701"], description: "Մեր այս նոր անկողնային սպիտակեղենի հավաքածուն՝ իր թավշյա երանգներով ու նուրբ ծաղկային նախշերով, ստեղծված է Ձեր տանը յուրահատուկ ջերմություն ու շքեղություն պարգևելու համար:🎀😍", badge: null },
-            { id: 6, title: "Պրեմիում Գիշերազգեստ", category: "nightwear", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606292147.jpg?v=1783619698", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606292144.jpg?v=1783619710"], description: "Մեր նոր պրեմիում գիշերազգեստը ստեղծված է Ձեր երեկոներն ու առավոտները կատարյալ դարձնելու համար:\n\n👑 Բարձրակարգ պրեմիում ատլաս՝ նուրբ թեթև փայլով\n🖤 Էսթետիկ սև ժանյակներ և թավշյա գոտի\n🪡 Պրոֆեսիոնալ աշխատանք", badge: null },
-            { id: 7, title: "Շքեղագույն Բարձեր", category: "pillows", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606301732.jpg?v=1783619707", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606301734.jpg?v=1783619709"], description: "Շքեղագույն բարձեր՝ ասեղնագործությամբ։", badge: null },
-            { id: 8, title: "Դասական Բարձի Երեսներ", category: "pillows", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606031940.jpg?v=1783619708", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/50_70__70_70___202606031939.jpg?v=1783619707"], description: "🤎Մեր նոր դասական նախշերով ու թագավորական երանգներով բարձի երեսները պատրաստ են էսթետիկա հաղորդել ձեր անկողնուն:\n\n🪡 Հասանելի չափսերն ու արժեքը.\n📐 50×70 սմ — 1200 դրամ\n📐 70×70 սմ — 1400 դրամ", badge: null },
-            { id: 9, title: "Նոր Ամառային Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2-______202606232033.jpg?v=1783619707", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606232034.jpg?v=1783619725"], description: "Նոր ԱՄԱՌԱՅԻՆ անկողնային սպիտակեղեն💙\n\n📩Կարող եք պատվիրել Ձեր նախընտրած չափսով\n🎀Կտորի դիզայնն ընտրում եք Դուք\n🌞Սա ամռան լավագույն տարբերակն է✅", badge: "new" },
-            { id: 10, title: "Կանաչ Գիշերազգեստ", category: "nightwear", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Girl_s_pajamas_and_slippers_adve__202607011626.jpg?v=1783619720", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/photo_2026-07-01_16-12-57.jpg_2K_202607011622.jpg?v=1783619726"], description: "Այս անկողնային սպիտակեղենի հետ համադրելի է մեր ատլասե գիշերազգեստը և հողաթափերը։💚🍃\n\n👑 Բարձրակարգ պրեմիում ատլաս՝ մաշկի համար անդիմադրելի հաճելի ու հով\n🎨 Թրենդային բաց կանաչ երանգներ և տրոպիկական էսթետիկա", badge: null },
-            { id: 11, title: "Վարդագույն Ծաղկային", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606271550.jpg?v=1783619722", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202606271929.jpg?v=1783619724"], description: "🎨 Նուրբ վարդագույն ծաղիկների և էսթետիկ ծալքերի համադրություն", badge: null },
-            { id: 12, title: "Սրտիկների Հավաքածու", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605112110.jpg?v=1779919722", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/IMG_9865.png?v=1779919666"], description: "❤️‍🔥Ձեր ննջասենյակի նոր էսթետիկան: Մենք համադրել ենք ամենանուրբ սատինը սիրո խորհրդանիշ սրտիկների հետ:\n\n🎁 Հավաքածուն ներառում է.\n🌹 Սատինե շքեղ անկողնային սպիտակեղեն\n❤️ Նրբագեղ գիշերազգեստ\n🧸 Փափուկ և հարմարավետ հողաթափեր", badge: null },
-            { id: 13, title: "Տրոպիկական Հավաքածու", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605271822_1.jpg?v=1779919613", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605271825.jpg?v=1779919684"], description: "Այ քեզ գեղեցիկ և շքեղ հավաքածու🥹🫵🏻\n\n🧵 Գիշերազգեստ և հողաթափեր\n💎 Պրեմիում դասի փայլուն և թեթև կտոր\n🌿 Գեղեցիկ արևադարձային պրինտ և էլեգանտ ձևվածք", badge: null },
-            { id: 14, title: "Ամսվա Bestseller", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605261911.jpg?v=1779919689", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605261907.jpg?v=1779919689"], description: "Ամսվա Bestseller — ամենավաճառվող մոդելը🏆", badge: "bestseller" },
-            { id: 15, title: "Պրեմիում Սատինե Հավաքածու", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/22.png?v=1779919639", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2121.png?v=1779919655"], description: "Այս հավաքածուն հասարակ ընտրություն չէ... 👑✨\n\n💎 Լյուքս որակ, մաքուր կարեր\n🪡 Անհատական կար. Յուրաքանչյուր պատվեր կարվում է ֆիքսված կամ ձեր նախընտրած չափսերով", badge: "hot" },
-            { id: 16, title: "Լավանդայի Էսթետիկա", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081624.jpg?v=1783619722", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081627.jpg?v=1783619719", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081625.jpg?v=1783619702"], description: "💜🪻Թարմացրեք Ձեր տան տեսքը մեր նոր՝ լավանդայի էսթետիկայով ներշնչված հավաքածուով:\n\n🌿 Բնական, շնչող ու պրեմիում որակի չիթ\n🪡 Մասնագիտացված կար՝ ցանկացած չափսի անկողնու համար", badge: "new" },
-            { id: 17, title: "Բազմոցի Ծածկոցներ", category: "sofa", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/19b6fa03fd013d4c8409e49108fe52bb_e6ae8130-6131-40a4-9078-c269f0edb8a0.png?v=1783619753", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/3.png?v=1783619753", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/4_85a3565e-c817-4be7-92ff-b15a72a4cf00.png?v=1783619753", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2.png?v=1783619753"], description: "Կատարելություն՝ ամեն մի կարի մեջ։\n\n✅Անհատական դիզայն և չափսեր\n✅Բարձրորակ գործվածք\n✅Պաշտպանություն և ոճ", badge: "new" },
-            { id: 18, title: "Պրեմիում Սրբիչներ", category: "towels", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081653.jpg?v=1783629020", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340.jpg?v=1783629019", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652_36afba56-072b-45bd-b0c1-71fc80e949aa.jpg?v=1783629019", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081652.jpg?v=1783629019", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605182339_80c9fb17-8864-4fce-9ed1-167c8f6947e1.jpg?v=1783629019", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605182340_2652f72b-18e4-4655-9f52-d32ac92c138e.jpg?v=1783629055"], description: "🧖 Պրեմիում սրբիչներ՝ 100% բնական բամբակից。\n\n✅ Բարձր ներծծողականություն\n✅ Փափուկ և դիմացկուն\n✅ Անհատական չափսերով կարում\n✅ Հիպոալերգենիկ", badge: "new" },
-            { id: 19, title: "Սատինե Անկողնային Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/A9B2BC_________202606082221.jpg?v=1783686495"], description: "Սատինե անկողնային սպիտակեղեն՝ բարձրորակ կտորից։ Նուրբ և փափուկ՝ կատարյալ քնի համար։", badge: null },
-            { id: 20, title: "Գիշերազգեստ — Դասական", category: "nightwear", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605271822.jpg?v=1783686449"], description: "Գիշերազգեստ՝ պրեմիում ատլասից։ Հարմարավետ և էլեգանտ։", badge: null },
-            { id: 21, title: "Գերշքեղ Անկողնային Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_distance_blanket_2K_202607021555.jpg?v=1783686545", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_distance_blanket_2K_202607021554_jpeg_2K_202607021603.jpg?v=1783686548"], description: "Գերշքեղ անկողնային սպիտակեղեն՝ ձեր ննջասենյակի կատարելության համար։ Պրեմիում որակ, շքեղ տեսք։", badge: null },
-            { id: 22, title: "Սատինե Անկողնային Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/ChatGPT_Image_5_2026_._20_29_20.png?v=1783686523", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/ChatGPT_Image_5_2026_._20_29_10.png?v=1783686520"], description: "Սատինե անկողնային սպիտակեղեն՝ ժամանակակից դիզայնով։ Նուրբ գույներ և բարձր որակ։", badge: null },
-            { id: 23, title: "Ամառային Ծածկոցներ ☀️", category: "summer", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606012005.jpg?v=1783686621", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606012016.jpg?v=1783686649"], description: "☀️ Ամառային ծածկոցներ՝ թեթև և շնչող կտորից։ Իդեալական տաք օրերի համար։\n\n🌿 Բնական գործվածք\n❄️ Սառը և հաճելի հպում\n🎨 Տարբեր գույների ընտրանի", badge: "summer" },
-            { id: 24, title: "Գիշերազգեստ — Պրեմիում", category: "nightwear", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202605302055.jpg?v=1783686665"], description: "Գիշերազգեստ՝ պրեմիում դասի։ Փափուկ, հարմարավետ և էսթետիկ։", badge: null },
-            { id: 25, title: "Սատինե Անկողնային Սպիտակեղեն", category: "bedding", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605140108.jpg?v=1783686584"], description: "Սատինե անկողնային սպիտակեղեն՝ դասական ոճով։ Մաքուր կարեր, դիմացկուն գույներ։", badge: null },
-            { id: 26, title: "Ներքնակի Երեսներ", category: "mattress", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202606141736.jpg?v=1783686566", "https://cdn.shopify.com/s/files/1/0796/1994/8567/files/50.png?v=1783686565"], description: "Ներքնակների երեսներ՝ բարձրորակ գործվածքից։ Պաշտպանում են ներքնակը և ապահովում լրացուցիչ հարմարավետություն։\n\n✅ Բնական կտոր\n✅ Հեշտ լվացվող\n✅ Տարբեր չափսեր", badge: null },
-            { id: 27, title: "Գիշերազգեստ — Էլեգանտ", category: "nightwear", images: ["https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202605271822.jpg?v=1783686449"], description: "Գիշերազգեստ՝ էլեգանտ դիզայնով։ Կատարյալ համադրություն մեր անկողնային սպիտակեղենի հետ։", badge: null }
-        ];
-
-        let cart = [];
-        let currentSlide = {};
-        let towelSlideIdx = 0;
-        const towelImages = products.find(p => p.id === 18)?.images || [];
-
-        function formatPrice(p) { return p ? p.toLocaleString('hy-AM') + ' դր' : ''; }
-        function getBadgeHTML(badge) {
-            if (!badge) return '';
-            const labels = { new: 'ՆՈՐ', sale: 'ԱԿՑԻԱ', hot: 'ՀԻԹ', bestseller: '⭐ BESTSELLER', 'free-pillow': '🎁 +Բարձ Նվեր', summer: '☀️ ԱՄԱՌԱՅԻՆ' };
-            const cls = badge === 'sale' ? 'badge-sale' : badge === 'new' ? 'badge-new' : badge === 'hot' ? 'badge-hot' : badge === 'bestseller' ? 'badge-bestseller' : badge === 'summer' ? 'badge-summer' : 'badge-new';
-            return `<span class="${cls} text-white text-[10px] font-bold px-3 py-1 rounded-full absolute top-3 left-3 z-10">${labels[badge]}</span>`;
-        }
-        function getCategoryName(cat) { const n = { bedding: 'Անկողնային', nightwear: 'Գիշերազգեստ', pillows: 'Բարձի Երեսներ', sofa: 'Բազմոցի Ծածկոցներ', towels: 'Սրբիչներ', mattress: 'Ներքնակի Երեսներ', summer: '☀️ Ամառային Ծածկոցներ' }; return n[cat] || cat; }
-
-        function renderProducts(category = 'all') {
-            const grid = document.getElementById('productGrid');
-            const filtered = category === 'all' ? products : products.filter(p => p.category === category);
-            currentSlide = {};
-            grid.innerHTML = filtered.map((product, idx) => `
-                <div class="product-card scale-in" style="transition-delay:${idx * 0.06}s" onclick="openProductModal(${product.id})">
-                    ${getBadgeHTML(product.badge)}
-                    <div class="gallery-container" style="aspect-ratio:4/3" id="gallery-${product.id}">
-                        <div class="gallery-track" id="track-${product.id}">
-                            ${product.images.map(img => `<img src="${img}" alt="${product.title}" class="product-img" onclick="event.stopPropagation(); openZoom('${img}')" style="aspect-ratio:4/3">`).join('')}
-                        </div>
-                        ${product.images.length > 1 ? `
-                            <button onclick="event.stopPropagation(); slideGallery(${product.id}, -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-sm z-10"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button>
-                            <button onclick="event.stopPropagation(); slideGallery(${product.id}, 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-sm z-10"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
-                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">${product.images.map((_, i) => `<div class="gallery-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all" data-product="${product.id}" data-index="${i}"></div>`).join('')}</div>
-                        ` : ''}
-                    </div>
-                    <div class="p-4">
-                        <p class="text-[10px] text-gold-400 font-semibold uppercase tracking-wider mb-1">${getCategoryName(product.category)}</p>
-                        <h3 class="font-semibold text-gray-900 text-sm mb-3 line-clamp-2 leading-snug">${product.title}</h3>
-                        <div class="flex gap-2">
-                            <button onclick="event.stopPropagation(); addToCart(${product.id})" class="flex-1 btn-primary text-xs py-2.5">🛒 Ավելացնել</button>
-                            <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" onclick="event.stopPropagation()" class="btn-primary text-xs py-2.5 px-4 whitespace-nowrap">📩 Պատվիրել</a>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-            setTimeout(() => { document.querySelectorAll('.scale-in').forEach(el => observer.observe(el)); }, 100);
-        }
-
-        function slideGallery(productId, dir) {
-            const product = products.find(p => p.id === productId);
-            if (!currentSlide[productId]) currentSlide[productId] = 0;
-            currentSlide[productId] += dir;
-            if (currentSlide[productId] < 0) currentSlide[productId] = product.images.length - 1;
-            if (currentSlide[productId] >= product.images.length) currentSlide[productId] = 0;
-            const track = document.getElementById(`track-${productId}`);
-            if (track) { track.style.transform = `translateX(-${currentSlide[productId] * 100}%)`; updateDots(productId, currentSlide[productId]); }
-        }
-
-        function updateDots(productId, activeIndex) {
-            document.querySelectorAll(`.gallery-dot[data-product="${productId}"]`).forEach((dot, i) => {
-                dot.classList.toggle('bg-white', i === activeIndex);
-                dot.classList.toggle('bg-white/50', i !== activeIndex);
-                dot.classList.toggle('w-4', i === activeIndex);
-                dot.classList.toggle('w-1.5', i !== activeIndex);
-            });
-        }
-
-        function slideTowelGallery(dir) {
-            towelSlideIdx += dir;
-            if (towelSlideIdx < 0) towelSlideIdx = towelImages.length - 1;
-            if (towelSlideIdx >= towelImages.length) towelSlideIdx = 0;
-            const track = document.getElementById('towel-track-main');
-            if (track) track.style.transform = `translateX(-${towelSlideIdx * 100}%)`;
-            updateTowelDots();
-        }
-
-        function updateTowelDots() {
-            const container = document.getElementById('towelDots');
-            if (!container) return;
-            container.innerHTML = towelImages.map((_, i) => `<div class="w-${i === towelSlideIdx ? '4' : '1.5'} h-1.5 rounded-full transition-all ${i === towelSlideIdx ? 'bg-white' : 'bg-white/50'}"></div>`).join('');
-        }
-
-        function filterCategory(cat) {
-            document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
-            const target = document.querySelector(`.category-pill[data-category="${cat}"]`);
-            if (target) target.classList.add('active');
-            renderProducts(cat);
-        }
-
-        document.querySelectorAll('.category-pill').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                renderProducts(this.dataset.category);
-            });
-        });
-
-        function addToCart(productId) {
-            const product = products.find(p => p.id === productId);
-            const existing = cart.find(item => item.id === productId);
-            if (existing) existing.qty += 1;
-            else cart.push({ ...product, qty: 1 });
-            updateCart();
-            showToast(product.title);
-        }
-
-        function removeFromCart(productId) { cart = cart.filter(item => item.id !== productId); updateCart(); }
-        function updateQty(productId, delta) {
-            const item = cart.find(i => i.id === productId);
-            if (item) { item.qty += delta; if (item.qty <= 0) { removeFromCart(productId); return; } }
-            updateCart();
-        }
-
-        function updateCart() {
-            const countEl = document.getElementById('cartCount');
-            const itemsEl = document.getElementById('cartItems');
-            const footerEl = document.getElementById('cartFooter');
-            const totalItems = cart.reduce((s, i) => s + i.qty, 0);
-            if (totalItems > 0) { countEl.classList.remove('hidden'); countEl.textContent = totalItems; } else { countEl.classList.add('hidden'); }
-            if (cart.length === 0) {
-                itemsEl.innerHTML = `<div id="emptyCart" class="flex flex-col items-center justify-center h-full text-center"><svg class="w-14 h-14 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><p class="text-gray-400">Զամբյուղը դատարկ է</p></div>`;
-                footerEl.classList.add('hidden');
-            } else {
-                itemsEl.innerHTML = cart.map(item => `
-                    <div class="flex gap-3 mb-5 pb-5 border-b last:border-b-0">
-                        <img src="${item.images[0]}" alt="${item.title}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
-                        <div class="flex-1 min-w-0">
-                            <h4 class="font-semibold text-gray-900 text-xs line-clamp-2">${item.title}</h4>
-                            <div class="flex items-center gap-2 mt-1.5">
-                                <button onclick="updateQty(${item.id},-1)" class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 text-xs">−</button>
-                                <span class="text-xs font-semibold w-4 text-center">${item.qty}</span>
-                                <button onclick="updateQty(${item.id},1)" class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 text-xs">+</button>
-                                <button onclick="removeFromCart(${item.id})" class="ml-auto text-gray-300 hover:text-red-500 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
-                footerEl.classList.remove('hidden');
-            }
-        }
-
-        function toggleCart() {
-            const modal = document.getElementById('cartModal');
-            const panel = document.getElementById('cartPanel');
-            if (modal.classList.contains('hidden')) {
-                modal.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
-                setTimeout(() => { panel.style.transform = 'translateX(0)'; }, 10);
-            } else {
-                panel.style.transform = 'translateX(100%)';
-                setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 500);
-            }
-        }
-
-        function orderFromCart() {
-            window.open('https://www.instagram.com/tehmi._.buy/', '_blank');
-        }
-
-        function openProductModal(productId) {
-            const product = products.find(p => p.id === productId);
-            const modal = document.getElementById('productModal');
-            const panel = document.getElementById('productPanel');
-            const content = document.getElementById('productModalContent');
-            currentSlide[productId] = 0;
-            content.innerHTML = `
-                <div class="relative bg-cream-100 overflow-hidden">
-                    <div class="gallery-container h-full" id="modal-gallery-${productId}" style="min-height:400px">
-                        <div class="gallery-track h-full" id="modal-track-${productId}">
-                            ${product.images.map(img => `<img src="${img}" alt="${product.title}" onclick="openZoom('${img}')" class="h-full w-full object-cover cursor-zoom-in flex-shrink-0" style="aspect-ratio:4/3">`).join('')}
-                        </div>
-                        ${product.images.length > 1 ? `
-                            <button onclick="slideGallery(${productId},-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-sm z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button>
-                            <button onclick="slideGallery(${productId},1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors shadow-sm z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
-                        ` : ''}
-                    </div>
-                </div>
-                <div class="p-6 md:p-10 flex flex-col justify-center">
-                    ${getBadgeHTML(product.badge)}
-                    <p class="text-gold-400 font-semibold text-xs uppercase tracking-wider mb-2">${getCategoryName(product.category)}</p>
-                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">${product.title}</h2>
-                    <p class="text-gray-600 text-sm leading-relaxed whitespace-pre-line mb-6">${product.description}</p>
-                    <div class="flex gap-3">
-                        <button onclick="addToCart(${product.id}); closeProductModal();" class="btn-primary flex-1 text-sm">🛒 Ավելացնել Զամբյուղ</button>
-                        <a href="https://www.instagram.com/tehmi._.buy/" target="_blank" class="btn-primary text-sm px-5 whitespace-nowrap">📩 Պատվիրել</a>
-                    </div>
-                    <div class="mt-6 bg-gold-50 rounded-xl p-4"><p class="text-xs text-gold-600 font-medium">📩 Ավելի արագ արձագանքի, քննարկումների, պատվիրելու համար գրեք նամակ մեր Instagram-ին։</p></div>
-                    <div class="grid grid-cols-3 gap-3 mt-6 pt-6 border-t">
-                        <div class="text-center"><svg class="w-5 h-5 text-gold-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg><p class="text-[10px] text-gray-500">Արագ Առաքում</p></div>
-                        <div class="text-center"><svg class="w-5 h-5 text-gold-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg><p class="text-[10px] text-gray-500">14 Օր Վերադարձ</p></div>
-                        <div class="text-center"><svg class="w-5 h-5 text-gold-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg><p class="text-[10px] text-gray-500">Երաշխիք</p></div>
-                    </div>
-                </div>
-                <!-- Footer Credit -->
-<div class="border-t border-gray-800 py-4">
-    <div class="text-center">
-        <p class="text-gray-500 text-xs flex items-center justify-center gap-1.5 flex-wrap">
-            Ստեղծված է
-            <span class="text-gold-400 font-semibold hover:text-gold-300 transition-colors">
-                <a href="https://www.instagram.com/khachatryan_web_/" target="_blank" class="inline-flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-                    @khachatryan_web_
-                </a>
-            </span>
-            կողմից
-        </p>
-    </div>
-</div>
-<p class="text-gray-500 text-xs">© 2026 Tehmi Buy. Բոլոր իրավունքները պաշտպանված են։</p>
-<p class="text-gray-500 text-xs">© 2026 Tehmi Buy. Բոլոր իրավունքները պաշտպանված են։</p>
-</div>
-
-<!-- Footer Credit -->
-<div class="border-t border-gray-800 py-4">
-    ...
-</div>
-
-            `;
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => { panel.style.transform = 'scale(1)'; panel.style.opacity = '1'; }, 10);
-            updateDots(productId, 0);
-        }
-
-        function closeProductModal() {
-            const modal = document.getElementById('productModal');
-            const panel = document.getElementById('productPanel');
-            panel.style.transform = 'scale(0.95)';
-            panel.style.opacity = '0';
-            setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 400);
-        }
-
-        function openZoom(src) { document.getElementById('zoomImage').src = src; document.getElementById('zoomOverlay').classList.add('active'); document.body.style.overflow = 'hidden'; }
-        function closeZoom() { document.getElementById('zoomOverlay').classList.remove('active'); document.body.style.overflow = ''; }
-
-        function showToast(name) {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = 'toast bg-white rounded-xl shadow-xl p-3 flex items-center gap-3 max-w-xs';
-            toast.innerHTML = `<div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div><div><p class="font-semibold text-gray-900 text-xs">Ավելացված է Զամբյուղ</p><p class="text-[10px] text-gray-500 line-clamp-1">${name}</p></div>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
-        }
-
-        const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); }); }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-        document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right, .scale-in').forEach(el => observer.observe(el));
-
-        window.addEventListener('scroll', () => { const navbar = document.getElementById('navbar'); navbar.classList.toggle('nav-scrolled', window.pageYOffset > 50); });
-
-        function toggleMobileMenu() { const menu = document.getElementById('mobileMenu'); if (menu.style.transform === 'translateX(0px)' || menu.style.transform === 'translateX(0)') { menu.style.transform = 'translateX(100%)'; document.body.style.overflow = ''; } else { menu.style.transform = 'translateX(0)'; document.body.style.overflow = 'hidden'; } }
-
-        let touchStartX = {};
-        document.addEventListener('touchstart', function(e) { const gallery = e.target.closest('.gallery-container'); if (gallery) { const id = gallery.id.replace('gallery-', '').replace('modal-gallery-', '').replace('towel-gallery-', ''); touchStartX[id] = e.touches[0].clientX; } });
-        document.addEventListener('touchend', function(e) { const gallery = e.target.closest('.gallery-container'); if (gallery && touchStartX) { const id = gallery.id.replace('gallery-', '').replace('modal-gallery-', '').replace('towel-gallery-', ''); const diff = e.changedTouches[0].clientX - (touchStartX[id] || 0); if (Math.abs(diff) > 50) { slideGallery(parseInt(id), diff > 0 ? -1 : 1); } } });
-
-        renderProducts();
-        updateTowelDots();
-    </script>
-</body>
-</html>
+Անկողնային սպիտակեղենի կայք էջ եմ ուզում Լոգոն սա է ՝ https://cdn.shopify.com/s/files/1/0796/1994/8567/files/c2ee87cb-c465-4e27-ba14-36c14a6405c5_1.png?v=1779919756 
 
+ուզում եմ բանյերը լինի սա , բայց վրան որևէ բան գրված չլինի ՝ https://cdn.shopify.com/videos/c/o/v/d547c6e666884acd93465ba4da12490b.mp4
 
+Թող լինեն առանձնացված բաժիններ՝ Անկողնային սպիտակեն, Գիշերազգեստ, Սրբիչներ, Սփռոցներ, Հավաքածուներ 
+
+ԱՆկողնային սպիտակեղենը մեջ թող ներառվեն սրանք ու նկարների չափսերը լինեն 4։5 , հնարավոր լինի մեծացնել ու նայել, դրա ներքևում թող լինի պատվիրել ստեղնը , որը լինքով կբերի ինստագրամ ՝ https://www.instagram.com/tehmi._.buy/, և ավելացնել զամբյուղ ստեղնը 
+
+Անկողնային սպիտակեղենի բաժնում ներառիր այս անկողինները`
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607131703.jpg?v=1784388614
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Replace_bedding_fabric_with_fabric_202607131701.jpg?v=1784388612
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bed_pixels_quality_clearer_2K_202607131706.jpg?v=1784388598  Նայի , սրանք մի անկողին են , տարբեր ռակուրսներից , դիր իրար հետ , առանձին-առանձին մի դիր
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_bedding_from_image_2K_202607151515.jpg?v=1784388560
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_close-up_2K_202607151519_1.jpg?v=1784388561
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_close-up_2K_202607151518.jpg?v=1784388557
+սրանք իրար հետ
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606271550.jpg?v=1783619722
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202606271929.jpg?v=1783619724
+սրանք իրար հետ 
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081624.jpg?v=1783619722
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202607081627.jpg?v=1783619719 
+սրանք իրար հետ
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bedding_in_room_2K_202607052329.jpg?v=1783618698
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bedding_in_room_2K_202607052329_dbbfa7e5-ecca-4a41-9515-43b28b87d534.jpg?v=1783619694
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606251707.jpg?v=1783619695
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606251706.jpg?v=1783619676
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_distance_blanket_2K_202607021554_jpeg_2K_202607021603.jpg?v=1783686548
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_distance_blanket_2K_202607021555.jpg?v=1783686545
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/1_______2___2K_202607021621.jpg?v=1783686500
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606232034.jpg?v=1783619725
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/202606232035.jpg?v=1783619725
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Remove_pillow_patterns_and_text_2K_20261008200108.jpg?v=1795207018
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photographing_bedding_pillows_cl__2K_20261008200529.jpg?v=1795207018
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_bed_in_room_2K_20261018165543.jpg?v=1795207068
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot_2K_20261018170314.jpg?v=1795207068
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot_2K_20261018170344.jpg?v=1795207082
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photographing_luxury_bedding_set_2K_20261022161651.jpg?v=1795207103
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photographing_bedding_set_from_side_2K_20261022161542.jpg?v=1795207102
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photograph_decorative_pillow_arr__2K_20261022161752.jpg?v=1795207100
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_bedding_in_room_a49713aa_2K.jpg?v=1795207111
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photographing_pillow_arrangement_6dcf920e_2K.jpg?v=1795207111
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photographing_pillow_arrangement_f26297df_2K.jpg?v=1795207110
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_a_different_angle._c6703792_2K.jpg?v=1795207001
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generating_bed_in_room_5750d633_2K.jpg?v=1795206949
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_first_pillow_second_2K_202607171801.jpg?v=1784388615
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_closer_2K_202607171751_1.jpg?v=1784388615
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Working_on_intricate_bed_details_2K_20261019192634.jpg?v=1795207354
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_close-up_bed_angle_2K_20261019192509.jpg?v=1795207354
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_bed_close-up_angle_2K_20261019192446.jpg?v=1795207353
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Bedding_set_product_photography_2K_20261023174406.jpg?v=1795207377
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generating_bed_linen_in_room_2K_20261023173937.jpg?v=1795207377
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Photographing_bedding_set_from_c__2K_20261023174631.jpg?v=1795207376
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_2K_20261011171735.jpg?v=1795207497
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generating_bed_into_second_picture_2K_20261011171639.jpg?v=1795207497
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_2K_20261011171739.jpg?v=1795207496
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_of_the_pillows_2K_20261011172721.jpg?v=1795207503
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_bed_in_room_2K_20261011172349.jpg?v=1795207503
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot_of_the_pillows_2K_20261001193303.jpg?v=1795207577
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot_2K_20261001193122.jpg?v=1795207575
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot_2K_20261001193142.jpg?v=1795207582
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_from_a_pillow_s_angle_2K_20261006190239.jpg?v=1795207591
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_from_a_pillow_angle_2K_20261006190237.jpg?v=1795207591
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_another_angle___2K_20261006185910.jpg?v=1795207591
+
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_custom_bedding_for_room_202608242353.jpg?v=1795207729
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608242355.jpg?v=1795207729
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608242357.jpg?v=1795207729
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_another_angle._2K_20260930190952.jpg?v=1795207792
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_another_angle._2K_20260930190952_1.jpg?v=1795207792
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generating_bed_in_room_2K_20260930190953.jpg?v=1795207792
+
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_2K_20260924202822.jpg?v=1795207861
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_bedding_in_room_2K_20260924202825.jpg?v=1795207861
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/close-up__2K_20260924202813.jpg?v=1795207861
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_a_different_angle._2K_20260922194538.jpg?v=1795207981
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot_2K_20260922194616.jpg?v=1795207981
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Close-up_shot__2K_20260922194622.jpg?v=1795207980
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_different_angles.__2K_20260920201822.jpg?v=1795208054
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_different_angles._2K_20260920201827.jpg?v=1795208053
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_different_angles._2K_20260920201830.jpg?v=1795208054
+
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_slightly_higher_angle_2K_20260917211023.jpg?v=1795208116
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_from_the_right_side_2K_20260917210826.jpg?v=1795208116
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_the_pillows_in_close-up._2K_20260917210707.jpg?v=1795208116
+
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_20260916181604.jpg?v=1795208132
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_20260916181408.jpg?v=1795208132
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Removing_creases_from_bed_cover_2K_20260911202107.jpg?v=1795208187
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Embroidered_pillows_closeup_2K_20260911205257.jpg?v=1795208206
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Embroidered_fabric_with_beads_an__2K_20260911205257.jpg?v=1795208205
+
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608202039.jpg?v=1795208269
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608202043.jpg?v=1795208269
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608202041.jpg?v=1795208269
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Fabric_flowers_on_bed_2K_202608231516.jpg?v=1795208326
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608231518_1.jpg?v=1795208327
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608231518.jpg?v=1795208326
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Preserving_exact_luxury_bedding___202608151745.jpg?v=1795208394
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generating_close-up_bedding_2K_202608151742.jpg?v=1795208393
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Gold_floral_duvet_embroidery_pho__202608151746.jpg?v=1795208393
+
+Սա կարող ես բլոգ փոստի նման դնել , որպես բեսթ սելլեր
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Requesting_specific_accessory_de__2K_202608102026.jpg?v=1795208468
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_a_close_up_2K_202608102103.jpg?v=1795208468
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_a_close_up_2K_202608102101.jpg?v=1795208467
+
+
+Հիմա բաժին գիշերազգեստ ՝
+
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/IMG_9865_654cc321-9242-4025-953f-949250245916.png?v=1795208825
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/IMG_9870_59774a4f-dda5-427e-834e-37997d979974.png?v=1795208842
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Model_wearing_clothing_items_2K_202608290004.jpg?v=1795208862
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Generate_pajama_variations_diffe__2K_202608202127.jpg?v=1795208867
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/1_______2___2K_202607021621_c3cea47e-22d3-49e5-8233-907f8b296989.jpg?v=1795208869
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/Combining_slippers_and_nightwear__2K_20261020194311.jpg?v=1795208873
+https://cdn.shopify.com/s/files/1/0796/1994/8567/files/2K_202608282356.jpg?v=1795208873
+
+Կայքն ուզում եմ լինի այս գույների մեջ
+#0614B
+#11212D
+#253745
+#4A5C6A
+#9BA8AB
+#CCD0CE
+
+ինստագրամի լինքը դիր սա https://www.instagram.com/tehmi._.buy/
+Ֆեյսբուքը` https://www.facebook.com/profile.php?id=61589899370178
+
+Լինի զանգահարել՝ 093681615 
+
+Կարծիքներ
+Ինչ են Ասում Մեր Հաճախորդները
+"Շատ գեղեցիկ և որակյալ սպիտակեղեն է։ Արդեն երկրորդ անգամն է պատվիրում եմ և շատ գոհ եմ։ Խորհուրդ եմ տալիս բոլորին։"
+
+Ա
+Աննա Մ.
+
+Երևան
+
+"Հիանալի սպասարկում և արագ առաքում։ Սպիտակեղենը շատ փափուկ և հաճելի է մաշկի համար։ Շնորհակալ եմ Tehmi Buy-ին։"
+
+Շ
+Շուշանիկ Ս.
+
+Գյումրի
+
+"Գնեցի նվեր մորս համար և նա շատ ուրախացավ։ Գույները չեն խամրում լվացումից հետո։ Հիանալի որակ է։"
+
+Մ
+Մարիամ Հ.
+
+Վանաձոր
+
+Կապ
+Կապվեք Մեզ Հետ
+Ունե՞ք հարցեր կամ ցանկանում եք պատվիրել։ Գրեք մեզ, և մենք կպատասխանենք հնարավորինս շուտ։
+
+Հասցե
+
+Էջմիածին, գ․ Այգեշատ
+
+
+Նենղ սարքի կայքը , որ նկարները աշխատեն 
+
+
+
+
+Գները հանի, գներ չեմ ուզում , բանյերը նենց արա , որ հեռախոսով էլ 16։9 երևա, ոչ թե կեսս
